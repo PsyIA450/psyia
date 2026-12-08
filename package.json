@@ -1,0 +1,13 @@
+{
+  "name": "lou",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lou : une IA de soutien à qui on parle à voix haute après une rupture.",
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

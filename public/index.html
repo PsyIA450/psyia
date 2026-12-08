@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lou, après la rupture</title>
+<meta name="description" content="Un journal intime qui te répond. Parle à voix haute à Lou ou Hugo, une IA de soutien après une rupture.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: intime, à voix basse, comme un journal intime tard le soir.
+   IDEA: une perle noire vivante dans le noir, entourée de flammes qui ne se répètent jamais.
+   PICTURE: la boule noir nacré au centre, reflets roses pour Lou, bleus pour Hugo ; flammes dessinées en direct.
+   COLOUR and TYPE: noir profond, nacre rose ou bleue, Cormorant italique pour les mots dits, Nunito pour l'interface.
+   LAYOUT: boule au centre, phrase dite dessous comme une ligne de journal, commandes discrètes en bas. */
+:root{color-scheme:dark;--bg:#030304;--ink:#f3eef5;--soft:#958e9f;--line:#1f1c24;--card:#0c0b0f;
+  --p1:#ffb3d6;--p2:#d0508e;--p3:#5a1638;--deep:#0d0508;--n1:#ffc8e3;--n2:#e5b3ff;--n3:#ffd9c2;--acc:#ff7ab8}
+body.hugo{--p1:#b3d4ff;--p2:#4f7fe0;--p3:#16285a;--deep:#04070f;--n1:#c8e0ff;--n2:#c9b8ff;--n3:#b8fff4;--acc:#7ab1ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible,textarea:focus{outline:2px solid var(--acc);outline-offset:3px}
+[hidden]{display:none!important}
+
+.gate{min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:20px;max-width:540px;margin:auto;padding:32px max(5vw,18px)}
+.gate h1{font:italic 600 46px/1.05 "Cormorant Garamond",Georgia,serif;margin:0;text-wrap:balance}
+.gate p{margin:0;font-size:17px;color:#d6cfdc}
+.gate ul{margin:0;padding-left:20px;color:var(--soft);font-size:15px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.who{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:22px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px;font:italic 600 24px "Cormorant Garamond",Georgia,serif;min-height:44px}
+.who i{width:64px;height:64px;border-radius:50%;display:block}
+.who.l i{background:radial-gradient(circle at 32% 26%,#fff 0,#ffb3d6 10%,#d0508e 30%,#0d0508 70%,#000);box-shadow:0 0 26px #ff7ab866}
+.who.h i{background:radial-gradient(circle at 32% 26%,#fff 0,#b3d4ff 10%,#4f7fe0 30%,#04070f 70%,#000);box-shadow:0 0 26px #7ab1ff66}
+.who[aria-pressed=true]{border-color:var(--acc)}
+.go{background:var(--acc);color:#0a0709;border:0;border-radius:999px;font-size:17px;font-weight:800;padding:15px 28px;align-self:flex-start;min-height:48px}
+.small{font-size:14px;color:var(--soft)}
+
+.room{min-height:100%;display:grid;grid-template-rows:auto 1fr auto;max-width:760px;margin:auto;padding:14px max(4vw,14px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.name{font:italic 600 26px/1.1 "Cormorant Garamond",Georgia,serif}
+.name small{display:block;font:400 13px Nunito,sans-serif;color:var(--soft)}
+.ghost{background:none;border:1px solid var(--line);color:var(--soft);border-radius:999px;padding:9px 14px;font-size:14px;min-height:44px}
+.ghost:hover{color:var(--ink);border-color:#3a3540}
+.stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px 0;text-align:center}
+.orbBtn{background:none;border:0;padding:0;border-radius:50%;position:relative;width:min(54vw,260px);aspect-ratio:1;margin:9% 0;-webkit-tap-highlight-color:transparent}
+#fire{position:absolute;left:-50%;top:-50%;width:200%;height:200%;pointer-events:none}
+.orb{position:absolute;inset:0;border-radius:50%;overflow:hidden;will-change:transform;
+  background:radial-gradient(circle at 30% 24%,rgba(255,255,255,.75) 0,var(--p1) 9%,var(--p2) 26%,var(--p3) 46%,var(--deep) 68%,#000 100%);
+  box-shadow:inset -14px -20px 50px #000,inset 10px 12px 30px rgba(255,255,255,.06),0 0 60px -12px var(--acc)}
+.orb::before{content:"";position:absolute;inset:0;border-radius:50%;mix-blend-mode:screen;opacity:.32;
+  background:conic-gradient(from 210deg at 62% 64%,transparent,var(--n1),var(--n2),transparent 35%,var(--n3),var(--n1) 60%,transparent 75%);filter:blur(10px)}
+.orb::after{content:"";position:absolute;left:19%;top:12%;width:28%;height:18%;border-radius:50%;background:rgba(255,255,255,.5);filter:blur(9px)}
+.status{font-size:14px;color:var(--soft);min-height:22px;max-width:520px}
+.status.bad{color:var(--acc);font-weight:600}
+.cap{max-width:580px;min-height:3.4em;font:italic 500 23px/1.35 "Cormorant Garamond",Georgia,serif;color:#ebe4ef;text-wrap:balance}
+.cap b{font-weight:600;color:var(--acc)}
+.help{background:#140c12;border:1px solid var(--acc);border-radius:16px;padding:12px 16px;font-size:15px;text-align:left;max-width:560px}
+.bottom{display:flex;flex-direction:column;gap:10px;padding-bottom:6px}
+.type{display:flex;gap:8px}
+textarea{flex:1;resize:none;font:italic 500 19px "Cormorant Garamond",Georgia,serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px 16px;min-height:46px;max-height:130px}
+textarea::placeholder{color:#6c6574}
+.send{background:var(--acc);color:#0a0709;border:0;border-radius:999px;font-weight:800;padding:0 18px;min-height:46px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.mus{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{background:none;border:1px solid var(--line);color:var(--soft);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px}
+.chip[aria-checked=true]{border-color:var(--acc);color:var(--ink);background:#ffffff0d}
+.vol{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft)}
+.vol input{accent-color:var(--acc);width:180px}
+.note{font-size:13px;color:#6c6574;text-align:center;margin:0}
+.journal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;max-height:62vh;overflow:auto}
+.jhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.jhead h2{margin:0;font:italic 600 24px "Cormorant Garamond",Georgia,serif}
+.sync{margin:0;font-size:13px;color:var(--soft)}
+.pages{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pages li{display:flex;gap:6px;align-items:stretch}
+.pg{flex:1;text-align:left;background:#ffffff06;border:1px solid var(--line);border-radius:14px;color:var(--ink);padding:10px 12px;min-height:44px}
+.pg[aria-current=true]{border-color:var(--acc)}
+.pg small{display:block;color:var(--soft);font-size:12px}
+.pg span{display:block;font:italic 500 18px/1.3 "Cormorant Garamond",Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.del{background:none;border:1px solid var(--line);color:var(--soft);border-radius:14px;padding:0 12px;font-size:13px;min-height:44px}
+.del.sure{border-color:var(--acc);color:var(--acc)}
+.log{max-height:42vh;overflow:auto;display:flex;flex-direction:column;gap:14px;background:#09080b;border:1px solid var(--line);border-radius:18px;padding:18px 20px;
+  background-image:repeating-linear-gradient(180deg,transparent 0 33px,#17141b 33px 34px)}
+.log h2{margin:0;font:italic 600 22px "Cormorant Garamond",Georgia,serif;color:var(--acc)}
+.log p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:italic 500 19px/1.4 "Cormorant Garamond",Georgia,serif}
+.log p.me{color:#c9c1d0}
+.log p b{font:600 12px Nunito,sans-serif;color:var(--soft);display:block}
+</style>
+</head>
+<body>
+
+<section class="gate" id="gate">
+  <h1>Ici, tu peux tout dire.</h1>
+  <p>Comme un journal intime qui te répond. Quand une rupture fait mal, tu parles à voix basse, à n'importe quelle heure, et quelqu'un t'écoute sans jamais te juger.</p>
+  <div class="pick">
+    <button class="who l" type="button" data-p="lou" aria-pressed="true"><i></i>Lou</button>
+    <button class="who h" type="button" data-p="hugo" aria-pressed="false"><i></i>Hugo</button>
+  </div>
+  <ul>
+    <li>C'est une intelligence artificielle, pas un humain, et pas un psychologue.</li>
+    <li>Ton journal reste sur ton appareil, dans ce navigateur. Ce que tu dis est envoyé à l'IA pour qu'elle te réponde, mais n'est gardé nulle part ailleurs.</li>
+    <li>En détresse : <b>3114</b> (gratuit, 24h/24). Danger immédiat : <b>112</b>.</li>
+  </ul>
+  <button class="go" id="enter" type="button">J'ai 18 ans ou plus, j'ouvre mon journal</button>
+  <p class="small">Moins de 18 ans ? Fil Santé Jeunes : 0 800 235 236 (gratuit, anonyme).</p>
+</section>
+
+<section class="room" id="room" hidden>
+  <div class="top">
+    <div class="name"><span id="nm">Lou</span><small>ton journal qui écoute · une IA, pas un psy</small></div>
+    <div class="row">
+      <button class="ghost" id="logBtn" type="button" aria-expanded="false">Mon journal</button>
+      <button class="ghost" id="reset" type="button">Nouvelle page</button>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <button class="orbBtn" id="orbBtn" type="button" aria-label="Parler"><canvas id="fire"></canvas><span class="orb" id="orb"></span></button>
+    <div class="status" id="status" aria-live="polite">Touche la lumière pour parler</div>
+    <div class="cap" id="cap" aria-live="polite"></div>
+    <div class="help" id="help" hidden>Tu n'es pas seul·e. Si tu penses au suicide ou à te faire du mal, appelle le <b>3114</b> maintenant : gratuit, 24h/24, avec des gens formés pour t'écouter. Danger immédiat : <b>112</b>.</div>
+  </div>
+
+  <div class="bottom">
+    <div class="journal" id="journal" hidden>
+      <div class="jhead"><h2>Mon journal</h2><button class="ghost" id="newPage" type="button">Nouvelle page</button></div>
+      <p class="sync" id="sync">Enregistré sur cet appareil.</p>
+      <ul class="pages" id="pages"></ul>
+      <div class="log" id="log"></div>
+    </div>
+    <form class="type" id="f">
+      <textarea id="t" rows="1" placeholder="Ou écris ce que tu n'arrives pas à dire…" aria-label="Ton message"></textarea>
+      <button class="send" type="submit">Envoyer</button>
+    </form>
+    <div class="mus" id="mus" hidden><div class="chips" id="chips" role="radiogroup" aria-label="Musique de fond"></div><label class="vol">Volume <input type="range" id="vol" min="0" max="1" step="0.05" aria-label="Volume de la musique"></label></div>
+    <div class="row"><button class="ghost" id="musBtn" type="button" aria-expanded="false">Musique : aucune</button><button class="ghost" id="voiceBtn" type="button">Voix : 1/4</button><button class="ghost" id="muteBtn" type="button" aria-pressed="false">Son : activé</button></div>
+    <p class="note">IA, peut se tromper. Urgence : 3114 · 112 · violences conjugales : 3919.</p>
+  </div>
+</section>
+
+<script>
+{
+const P = {
+  lou: { name: "Lou", pitch: 1.04, fire: ["255,80,160", "190,70,255", "255,150,200"] },
+  hugo: { name: "Hugo", pitch: .94, fire: ["70,140,255", "130,90,255", "90,230,255"] }
+};
+const FEM = /denise|vivienne|eloise|élo|amelie|amélie|audrey|marie|julie|hortense|celine|céline|brigitte|ariane|charline|sylvie|yvette|coralie|jacqueline|lea|léa|virginie|female|femme/i;
+const MASC = /henri|remy|rémy|paul|thomas|claude|jerome|jérôme|alain|antoine|maxime|fabrice|guillaume|nicolas|yves|\bmale\b|homme/i;
+const hello = n => `Salut, moi c'est ${n}. Je suis une IA, pas un psy, mais je suis là pour t'écouter. Raconte-moi, qu'est-ce qui s'est passé ?`;
+const KEY = "lou.v1", CRISIS = /suicid|me tuer|mourir|en finir|plus envie de vivre|me faire du mal|scarif/i;
+const $ = id => document.getElementById(id);
+let st = { msgs: [], ok: false, who: "lou", vi: 0, mute: false, music: "none", vol: .5, convs: [], cur: null };
+let sayTok = 0, tts = null, dict = null, dictReady = false, state = "idle", heard = "", partial = "", timer = 0, busy = false;
+
+/* ---------- voix du navigateur (gratuite) ---------- */
+let allVoices = [];
+function voicesFor(who) {
+  let fr = allVoices.filter(v => /^fr/i.test(v.lang));
+  const want = who === "hugo" ? MASC : FEM, avoid = who === "hugo" ? FEM : MASC;
+  const score = v => (/natural|neural|online|premium|enhanced/i.test(v.name) ? 4 : 0) + (/google/i.test(v.name) ? 2 : 0) + (/fr-FR/i.test(v.lang) ? 1 : 0) + (want.test(v.name) ? 3 : 0) - (avoid.test(v.name) ? 5 : 0);
+  const fit = fr.filter(v => !avoid.test(v.name)); if (fit.length) fr = fit; // une voix d'homme pour Hugo, de femme pour Lou, si possible
+  return fr.sort((a, b) => score(b) - score(a)).slice(0, 4);
+}
+function makeTTS() {
+  const synth = window.speechSynthesis;
+  if (!synth || !window.SpeechSynthesisUtterance) return null;
+  let done = null;
+  const load = () => { allVoices = synth.getVoices() || []; if (typeof applyPersona === "function") applyPersona(); };
+  load(); if ("onvoiceschanged" in synth) synth.addEventListener("voiceschanged", load);
+  return {
+    speak(text, { voice } = {}) {
+      this.stop();
+      // Chrome coupe les longues phrases : on lit phrase par phrase
+      const parts = String(text).match(/[^.!?…]+[.!?…]*\s*/g) || [String(text)];
+      return new Promise(res => {
+        let left = parts.length; done = res;
+        parts.forEach(p => {
+          const u = new SpeechSynthesisUtterance(p.trim());
+          u.lang = (voice && voice.lang) || "fr-FR"; if (voice) u.voice = voice;
+          u.rate = .98; u.pitch = per().pitch;
+          u.onend = u.onerror = () => { if (--left <= 0 && done === res) { done = null; res(); } };
+          synth.speak(u);
+        });
+      });
+    },
+    stop() { synth.cancel(); if (done) { const d = done; done = null; d(); } }
+  };
+}
+
+/* ---------- micro du navigateur (Chrome, Edge, Safari) ---------- */
+function makeDict() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  let rec = null, onP = () => {}, onF = () => {}, onS = () => {};
+  return {
+    onPartial(f) { onP = f; }, onFinal(f) { onF = f; }, onState(f) { onS = f; },
+    start() {
+      return new Promise((res, rej) => {
+        try { if (rec) rec.abort(); } catch {}
+        const r = rec = new SR(); let started = false;
+        r.lang = "fr-FR"; r.continuous = true; r.interimResults = true;
+        r.onstart = () => { started = true; res(); };
+        r.onresult = e => {
+          let interim = "";
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const x = e.results[i];
+            if (x.isFinal) onF({ text: x[0].transcript.trim() }); else interim += x[0].transcript;
+          }
+          if (interim.trim()) onP({ text: interim.trim() });
+        };
+        r.onerror = ev => {
+          const c = ev.error === "not-allowed" || ev.error === "service-not-allowed" ? "not_granted" : ev.error === "audio-capture" ? "no_mic" : ev.error;
+          if (!started) rej({ code: c });
+        };
+        r.onend = () => { if (rec === r) { rec = null; onS({ state: "idle" }); } };
+        try { r.start(); } catch { rej({ code: "busy" }); }
+      });
+    },
+    stop() { try { if (rec) rec.stop(); } catch {} return Promise.resolve(); }
+  };
+}
+
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) st = Object.assign(st, s, { msgs: Array.isArray(s.msgs) ? s.msgs.filter(m => m && typeof m.content === "string") : [] }); } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)) } catch {} };
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const cleanMsgs = a => Array.isArray(a) ? a.filter(m => m && typeof m.content === "string" && (m.role === "user" || m.role === "assistant")).map(m => ({ role: m.role, content: m.content, ts: +m.ts || 0 })) : [];
+if (!Array.isArray(st.convs)) st.convs = [];
+st.convs = st.convs.filter(c => c && typeof c.id === "string").map(c => ({ id: c.id, who: c.who === "hugo" ? "hugo" : "lou", start: +c.start || 0, updated: +c.updated || 0, msgs: cleanMsgs(c.msgs) }));
+if (st.msgs.length && !st.cur) { st.cur = newId(); }
+let cloud = null; const writing = {};
+function syncNote(k) {
+  $("sync").textContent = { ok: "Enregistré dans ton compte Claude, en privé : personne d'autre, même le créateur de la page, ne peut le lire.", local: "Enregistré sur cet appareil seulement.", slow: "Connexion à ton compte…", err: "La sauvegarde en ligne n'a pas marché : tes pages restent sur cet appareil.", full: "Ton espace en ligne est plein : supprime d'anciennes pages." }[k];
+}
+function cloudPut(c) {
+  if (!cloud) return;
+  const body = { id: c.id, who: c.who, start: c.start, updated: c.updated, msgs: c.msgs }, ref = cloud.doc(c.id);
+  writing[c.id] = (writing[c.id] || Promise.resolve()).then(() => ref.set(body)).then(() => syncNote("ok"), e => syncNote(e && e.code === "quota_exceeded" ? "full" : "err"));
+}
+function saveConv() {
+  if (!st.cur) return;
+  let c = st.convs.find(x => x.id === st.cur);
+  if (!st.msgs.length) { save(); return; }
+  if (!c) { c = { id: st.cur, start: st.msgs[0].ts || Date.now() }; st.convs.unshift(c); }
+  c.who = st.who; c.msgs = cleanMsgs(st.msgs); c.updated = Date.now();
+  save(); renderList(); cloudPut(c);
+}
+const when = ts => ts ? new Date(ts).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " · " + new Date(ts).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "";
+function renderList() {
+  const ul = $("pages"); ul.textContent = "";
+  st.convs.sort((a, b) => b.updated - a.updated);
+  if (!st.convs.length) { const li = document.createElement("li"); li.className = "small"; li.textContent = "Tes conversations apparaîtront ici."; ul.append(li); return; }
+  st.convs.forEach(c => {
+    const li = document.createElement("li"), b = document.createElement("button"), sm = document.createElement("small"), sp = document.createElement("span"), d = document.createElement("button");
+    b.type = d.type = "button"; b.className = "pg"; b.setAttribute("aria-current", c.id === st.cur);
+    sm.textContent = (P[c.who] || P.lou).name + " · " + when(c.start);
+    const first = c.msgs.find(m => m.role === "user"); sp.textContent = first ? first.content : "…";
+    b.append(sm, sp); b.addEventListener("click", () => openConv(c.id));
+    d.className = "del"; d.textContent = "Supprimer"; d.setAttribute("aria-label", "Supprimer cette page");
+    d.addEventListener("click", () => {
+      if (!d.classList.contains("sure")) { d.classList.add("sure"); d.textContent = "Sûr ?"; setTimeout(() => { d.classList.remove("sure"); d.textContent = "Supprimer"; }, 4000); return; }
+      st.convs = st.convs.filter(x => x.id !== c.id); if (cloud) cloud.doc(c.id).delete().catch(() => {});
+      if (c.id === st.cur) { if (tts) tts.stop(); st.cur = newId(); st.msgs = []; renderLog(); caption(per().name, hello(per().name)); setState("idle"); }
+      save(); renderList();
+    });
+    li.append(b, d); ul.append(li);
+  });
+}
+function openConv(id) {
+  const c = st.convs.find(x => x.id === id); if (!c || busy) return;
+  if (tts) tts.stop();
+  st.cur = id; st.msgs = c.msgs.slice(); st.who = c.who; save();
+  applyPersona(); renderLog(); renderList();
+  const last = st.msgs[st.msgs.length - 1]; caption(per().name, last && last.role === "assistant" ? last.content : hello(per().name)); setState("idle");
+}
+const per = () => P[st.who] || P.lou;
+const voice = () => { const v = voicesFor(st.who); return v.length ? v[st.vi % v.length] : null; };
+
+/* ---------- flammes : bruit aléatoire, jamais le même motif ---------- */
+const perm = new Uint8Array(512), grad = new Float32Array(256);
+for (let i = 0; i < 256; i++) { perm[i] = perm[i + 256] = (Math.random() * 256) | 0; grad[i] = Math.random() * 2 - 1; }
+const fade = t => t * t * (3 - 2 * t);
+function noise(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, X = xi & 255, Y = yi & 255;
+  const v = (a, b) => grad[perm[perm[(X + a) & 255] + ((Y + b) & 255)]];
+  const u = fade(xf), w = fade(yf);
+  return (v(0, 0) * (1 - u) + v(1, 0) * u) * (1 - w) + (v(0, 1) * (1 - u) + v(1, 1) * u) * w;
+}
+const fbm = (x, y) => noise(x, y) * .6 + noise(x * 2.1, y * 2.1) * .3 + noise(x * 4.3, y * 4.3) * .1;
+const cv = $("fire"), cx = cv.getContext("2d"), orb = $("orb");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W = 0, H = 0, energy = .4, target = .4, t0 = performance.now(), last = t0;
+const fit = () => { const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); W = cv.width = Math.round(r.width * d); H = cv.height = Math.round(r.height * d); };
+const ro = new ResizeObserver(fit); ro.observe(cv);
+const levels = { idle: .4, listening: .65, thinking: .55, speaking: 1 };
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, .1); last = now;
+  energy += (target - energy) * Math.min(dt * 2.5, 1);
+  const t = (now - t0) / 1000 * (.25 + energy * .55);
+  if (W && H) {
+    cx.clearRect(0, 0, W, H);
+    const c = W / 2, R = W * .25, col = per().fire;
+    cx.globalCompositeOperation = "lighter";
+    cx.filter = "blur(" + Math.round(W * .018) + "px)";
+    for (let L = 0; L < 3; L++) {
+      cx.beginPath();
+      for (let i = 0; i <= 160; i++) {
+        const a = i / 160 * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+        const n = fbm(ca * 1.4 + L * 7.3, sa * 1.4 - t * (1.1 + L * .35));
+        const flick = Math.min(1, Math.max(0, n * 1.9 + .12)) ** 1.4;
+        const r = R * (1.0 + .04 * L) + R * (.22 + .5 * energy) * flick + R * .05 * n;
+        const x = c + ca * r, y = c + sa * r - Math.max(0, -sa) * R * .12 * energy * flick;
+        i ? cx.lineTo(x, y) : cx.moveTo(x, y);
+      }
+      const g = cx.createRadialGradient(c, c, R * .9, c, c, R * (1.35 + .5 * energy));
+      g.addColorStop(0, `rgba(${col[L]},${.55 + .3 * energy})`);
+      g.addColorStop(1, `rgba(${col[L]},0)`);
+      cx.fillStyle = g; cx.fill();
+    }
+    cx.filter = "none"; cx.globalCompositeOperation = "source-over";
+  }
+  if (state === "speaking") {
+    const s = (now - t0) / 1000;
+    const k = 1 + .045 * fbm(s * 3.1, 1.7) + .03 * Math.max(0, noise(s * 7.7, 4.2));
+    const sx = 1 + .02 * noise(s * 2.3, 9.1), sy = 1 + .02 * noise(s * 2.6, 3.3);
+    orb.style.transform = `scale(${(k * sx).toFixed(4)},${(k * sy).toFixed(4)})`;
+  } else if (orb.style.transform) orb.style.transform = "";
+  if (!reduce) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- musique de fond générée en direct (aucun fichier) ---------- */
+const MUSIC = [["none", "Aucune"], ["jazz", "Jazz doux"], ["piano", "Piano"], ["nappe", "Nappe"], ["pluie", "Pluie"], ["ocean", "Océan"]];
+let actx = null, master = null, verb = null, noiseBuf = null, cur = null;
+const mf = m => 440 * Math.pow(2, (m - 69) / 12), rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[(Math.random() * a.length) | 0];
+function audioInit() {
+  if (actx) { if (actx.state === "suspended") actx.resume(); return true; }
+  try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return false; }
+  master = actx.createGain(); master.gain.value = 0;
+  const comp = actx.createDynamicsCompressor(); master.connect(comp); comp.connect(actx.destination);
+  verb = actx.createConvolver(); const len = actx.sampleRate * 3.2, ir = actx.createBuffer(2, len, actx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+  verb.buffer = ir; const wet = actx.createGain(); wet.gain.value = .55; verb.connect(wet); wet.connect(master);
+  noiseBuf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate);
+  const nd = noiseBuf.getChannelData(0); let b = 0; for (let i = 0; i < nd.length; i++) { b = .97 * b + .03 * (Math.random() * 2 - 1); nd[i] = b * 6 + (Math.random() * 2 - 1) * .15; }
+  return true;
+}
+function bus(wetAmt) { const g = actx.createGain(); g.gain.value = 0; g.gain.linearRampToValueAtTime(1, actx.currentTime + 2); g.connect(master); const s = actx.createGain(); s.gain.value = wetAmt; g.connect(s); s.connect(verb); return g; }
+function tone(dest, f, t, dur, peak, type = "sine", atk = .01) {
+  const o = actx.createOscillator(), g = actx.createGain(); o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + atk); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + .05);
+}
+function epiano(dest, m, t, dur, v) { const f = mf(m); tone(dest, f, t, dur, .09 * v); tone(dest, f * 2, t, dur * .35, .025 * v); tone(dest, f * 3.01, t, .25, .012 * v, "triangle"); }
+function pad(dest, ms, t, dur, v) { ms.forEach(m => [-4, 4].forEach(d => { const o = actx.createOscillator(), g = actx.createGain(), lp = actx.createBiquadFilter(); o.type = "triangle"; o.frequency.value = mf(m); o.detune.value = d; lp.type = "lowpass"; lp.frequency.value = 900; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.022 * v, t + dur * .4); g.gain.linearRampToValueAtTime(0, t + dur); o.connect(lp); lp.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + .1); })); }
+function noiseSrc(dest, type, freq, q, gain) { const s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain(); s.buffer = noiseBuf; s.loop = true; s.loopStart = Math.random(); f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.value = gain; s.connect(f); f.connect(g); g.connect(dest); s.start(); return { s, f, g }; }
+function burst(dest, t, freq, dur, peak) { const s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain(); s.buffer = noiseBuf; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = .8; g.gain.setValueAtTime(peak, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(f); f.connect(g); g.connect(dest); s.start(t, Math.random()); s.stop(t + dur + .05); }
+
+const STYLES = {
+  jazz: { beat: 60 / 70, wet: .35, setup() {}, play(o, b, t) {
+    const prog = [[50, [53, 57, 60, 64]], [43, [53, 59, 64, 69]], [48, [52, 59, 62, 67]], [45, [55, 61, 65, 69]]];
+    const [root, ch] = prog[Math.floor(b / 4) % 4], p = b % 4, d = this.beat;
+    if (p === 0) { ch.forEach(m => epiano(o, m, t + rnd(0, .03), d * 2.2, .8)); tone(o, mf(root), t, d * 1.6, .16, "triangle", .02); }
+    if (p === 1 && Math.random() < .55) ch.slice(1).forEach(m => epiano(o, m, t + d * .66, d * .9, .45));
+    if (p === 2) tone(o, mf(root + pick([7, 7, 5, 12])), t, d * 1.4, .13, "triangle", .02);
+    if (p % 2 === 1) burst(o, t, 4200, .18, .035);
+    burst(o, t + d * .66, 5200, .08, .015);
+    if (p === 3 && Math.random() < .5) epiano(o, pick([62, 64, 65, 67, 69, 72, 74]), t + d * pick([0, .66]), d * 1.5, .7);
+  } },
+  piano: { beat: 1.05, wet: .7, setup() {}, play(o, b, t) {
+    const chords = [[48, 55, 64], [45, 52, 60], [41, 48, 57], [43, 50, 59]];
+    if (b % 8 === 0) chords[(b / 8) % 4].forEach((m, i) => epiano(o, m, t + i * .09, 7, .55));
+    if (Math.random() < .38) epiano(o, pick([60, 62, 64, 67, 69, 72, 74, 76]), t + rnd(0, .3), 3.5, .55);
+  } },
+  nappe: { beat: 1, wet: .8, setup() {}, play(o, b, t) {
+    const chords = [[48, 55, 59, 64], [45, 52, 60, 67], [41, 53, 57, 64], [43, 50, 55, 62]];
+    if (b % 7 === 0) pad(o, chords[(b / 7) % 4], t, 10, 1);
+    if (Math.random() < .12) tone(o, mf(pick([72, 76, 79, 84])), t, 4, .02);
+  } },
+  pluie: { beat: 1, wet: .3, setup(o) { this.n = [noiseSrc(o, "highpass", 900, .5, .5), noiseSrc(o, "lowpass", 700, .7, .35)]; }, play(o, b, t) {
+    for (let i = 0; i < 6; i++) burst(o, t + Math.random(), rnd(2500, 7000), rnd(.01, .04), rnd(.03, .12));
+    if (b % 12 === 0) pad(o, [45, 52, 57, 64], t, 11, .6);
+  } },
+  ocean: { beat: 1, wet: .2, setup(o) { this.n = noiseSrc(o, "lowpass", 500, .6, 0); this.next = 0; }, play(o, b, t) {
+    if (b < this.next) return; const dur = rnd(6, 10), g = this.n.g.gain, f = this.n.f.frequency, top = rnd(.5, .9);
+    g.setValueAtTime(.06, t); g.linearRampToValueAtTime(top, t + dur * .45); g.linearRampToValueAtTime(.06, t + dur);
+    f.setValueAtTime(350, t); f.linearRampToValueAtTime(rnd(1100, 1600), t + dur * .45); f.linearRampToValueAtTime(350, t + dur);
+    this.next = b + Math.round(dur);
+  } }
+};
+function musicStop() {
+  if (!cur) return; const c = cur; cur = null; clearInterval(c.iv);
+  c.out.gain.cancelScheduledValues(actx.currentTime); c.out.gain.setValueAtTime(c.out.gain.value, actx.currentTime); c.out.gain.linearRampToValueAtTime(0, actx.currentTime + 1.5);
+  setTimeout(() => { try { c.out.disconnect(); [].concat(c.sty.n || []).forEach(x => x.s.stop()); } catch {} }, 1700);
+}
+function musicPlay(name) {
+  musicStop(); if (name === "none" || !STYLES[name] || !audioInit()) return;
+  const sty = Object.create(STYLES[name]), out = bus(sty.wet); sty.setup(out);
+  const c = { out, sty, b: 0, t: actx.currentTime + .1 };
+  c.iv = setInterval(() => { while (c.t < actx.currentTime + .6) { sty.play(out, c.b++, c.t); c.t += sty.beat; } }, 150);
+  cur = c; musicLevel();
+}
+function musicLevel() { if (!master) return; const v = (st.vol ?? .5) * .7 * (state === "speaking" || state === "listening" ? .35 : 1); master.gain.cancelScheduledValues(actx.currentTime); master.gain.setTargetAtTime(v, actx.currentTime, .4); }
+
+/* ---------- interface ---------- */
+function setState(s, text, bad) {
+  state = s; target = levels[s] ?? .4; $("stage").className = "stage " + s;
+  $("status").className = "status" + (bad ? " bad" : "");
+  $("status").textContent = text || { idle: "Touche la lumière pour parler", listening: "Je t'écoute, prends ton temps… (touche la lumière quand tu as fini)", thinking: per().name + " réfléchit…", speaking: per().name + " te répond · touche la lumière pour l'interrompre" }[s];
+  if (reduce) requestAnimationFrame(frame);
+  musicLevel();
+}
+const fail = msg => setState("idle", msg, true);
+function caption(who, text) {
+  $("cap").textContent = "";
+  if (who) { const b = document.createElement("b"); b.textContent = who + " : "; $("cap").append(b); }
+  $("cap").append(text);
+}
+function renderLog() {
+  $("log").textContent = "";
+  const first = st.msgs.find(m => m.ts), d0 = first ? new Date(first.ts) : new Date();
+  const h2 = document.createElement("h2"); h2.textContent = "Cher journal, " + d0.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }); $("log").append(h2);
+  [{ role: "assistant", content: hello(per().name) }, ...st.msgs].forEach(m => {
+    const p = document.createElement("p"), b = document.createElement("b");
+    const tm = m.ts ? " · " + new Date(m.ts).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "";
+    p.className = m.role === "user" ? "me" : "";
+    b.textContent = (m.role === "user" ? "Moi" : per().name) + tm; p.append(b, m.content); $("log").append(p);
+  });
+  $("log").scrollTop = 1e9;
+  $("help").hidden = !st.msgs.some(m => m.role === "user" && CRISIS.test(m.content));
+}
+function applyPersona() {
+  document.body.classList.toggle("hugo", st.who === "hugo");
+  $("nm").textContent = per().name;
+  document.querySelectorAll(".who").forEach(b => b.setAttribute("aria-pressed", b.dataset.p === st.who));
+  const nv = voicesFor(st.who).length;
+  $("voiceBtn").textContent = "Voix : " + (nv ? st.vi % nv + 1 : 1) + "/" + Math.max(nv, 1);
+  $("voiceBtn").hidden = !tts || nv < 2;
+  $("muteBtn").textContent = st.mute ? "Son : coupé" : "Son : activé";
+  $("muteBtn").setAttribute("aria-pressed", st.mute);
+}
+async function askLou() {
+  const r = await fetch("/api/chat", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ who: st.who, messages: st.msgs.map(m => ({ role: m.role, content: m.content })) })
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.text) throw { code: j.error || "failed" };
+  return j;
+}
+async function say(text) {
+  caption(per().name, text);
+  if (st.mute || !tts) { setState("idle"); return; }
+  setState("speaking"); const my = ++sayTok;
+  try { await tts.speak(text.slice(0, 2000), { voice: voice() }); } catch {}
+  if (my === sayTok && state === "speaking") { setState("idle"); listen(true); }
+}
+async function send(text) {
+  text = text.trim(); if (!text || busy) return;
+  busy = true;
+  if (!st.cur) st.cur = newId();
+  st.msgs.push({ role: "user", content: text, ts: Date.now() }); saveConv(); renderLog();
+  caption("Toi", text); setState("thinking");
+  try {
+    const r = await askLou();
+    st.msgs.push({ role: "assistant", content: r.text, ts: Date.now() }); saveConv(); renderLog();
+    busy = false; await say(r.text);
+  } catch (e) {
+    st.msgs.pop(); saveConv(); renderLog(); busy = false; $("t").value = text;
+    fail(e && e.code === "rate_limited" ? per().name + " a besoin d'une petite pause, réessaie dans une minute." :
+      e && e.code === "no_key" ? "Le site n'est pas encore branché à l'IA (clé manquante sur le serveur)." :
+      e instanceof TypeError ? "Pas de connexion. Vérifie ton internet et réessaie." : "Ça n'est pas passé. Réessaie.");
+  }
+}
+function finish() {
+  clearTimeout(timer);
+  const text = (heard + " " + partial).trim(); heard = partial = "";
+  if (dict) dict.stop().catch(() => {});
+  if (text) send(text); else setState("idle", "Je n'ai rien entendu. Touche la lumière et parle.");
+}
+function arm() { clearTimeout(timer); timer = setTimeout(finish, 1800); }
+function listen(auto) {
+  if (busy) return;
+  if (!dictReady) { if (!auto) setState("idle", "Le micro se prépare… touche à nouveau dans une seconde."); return; }
+  if (!dict) {
+    if (!auto) { fail("Ce navigateur ne sait pas écouter. Ouvre le lien dans Chrome, Edge ou Safari, ou écris en bas."); $("t").focus(); }
+    else setState("idle");
+    return;
+  }
+  heard = partial = "";
+  if (!auto) setState("listening");
+  dict.start().then(() => { if (state !== "listening") setState("listening"); }).catch(e => {
+    const c = e && e.code;
+    if (auto) return setState("idle", "À toi : touche la lumière pour répondre");
+    if (c === "not_granted") fail("Micro refusé. Autorise-le (icône à gauche de l'adresse du site), ou écris en bas.");
+    else if (c === "no_mic") fail("Aucun micro trouvé. Branche-en un, ou écris en bas.");
+    else if (c === "busy") fail("Le micro est déjà utilisé. Réessaie dans un instant.");
+    else if (c === "network") fail("La reconnaissance vocale a besoin d'internet. Réessaie, ou écris en bas.");
+    else fail("Le micro n'a pas démarré" + (c ? " (" + c + ")" : "") + ". Touche la lumière pour réessayer, ou écris en bas.");
+  });
+}
+
+$("orbBtn").addEventListener("click", () => {
+  if (state === "speaking") { if (tts) tts.stop(); setState("idle"); listen(false); }
+  else if (state === "listening") finish();
+  else if (state === "thinking") setState("thinking", per().name + " réfléchit encore, une seconde…");
+  else listen(false);
+});
+document.querySelectorAll(".who").forEach(b => b.addEventListener("click", () => { st.who = b.dataset.p; st.vi = 0; applyPersona(); save(); }));
+$("enter").addEventListener("click", () => {
+  if (!st.cur) st.cur = newId();
+  st.ok = true; save(); if (st.music !== "none") musicPlay(st.music); $("gate").hidden = true; $("room").hidden = false; applyPersona(); renderLog(); fit();
+  if (!st.msgs.length) say(hello(per().name)); else { caption(per().name, st.msgs[st.msgs.length - 1].content); setState("idle"); }
+});
+const fresh = () => { if (tts) tts.stop(); musicStop(); st.msgs = []; st.cur = null; st.ok = false; save(); renderList(); setState("idle"); $("room").hidden = true; $("gate").hidden = false; };
+$("reset").addEventListener("click", fresh);
+$("newPage").addEventListener("click", fresh);
+$("logBtn").addEventListener("click", e => { const h = !$("journal").hidden; $("journal").hidden = h; if (!h) renderList(); e.target.setAttribute("aria-expanded", !h); e.target.textContent = h ? "Mon journal" : "Fermer le journal"; });
+$("voiceBtn").addEventListener("click", () => {
+  st.vi = (st.vi + 1) % 4; applyPersona(); save();
+  if (tts && state !== "listening") { setState("speaking"); tts.speak("Voilà ma voix, ça te va ?", { voice: voice() }).catch(() => {}).finally(() => { if (state === "speaking") setState("idle"); }); }
+});
+function renderMusic() {
+  $("chips").textContent = "";
+  MUSIC.forEach(([k, l]) => { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", st.music === k); b.textContent = l;
+    b.addEventListener("click", () => { st.music = k; save(); renderMusic(); musicPlay(k); }); $("chips").append(b); });
+  $("musBtn").textContent = "Musique : " + (MUSIC.find(m => m[0] === st.music) || MUSIC[0])[1].toLowerCase();
+  $("vol").value = st.vol ?? .5;
+}
+$("musBtn").addEventListener("click", e => { const open = $("mus").hidden; $("mus").hidden = !open; e.target.setAttribute("aria-expanded", open); });
+$("vol").addEventListener("input", e => { st.vol = +e.target.value; save(); musicLevel(); });
+document.addEventListener("pointerdown", () => { if (st.ok && st.music !== "none" && !cur) musicPlay(st.music); }, { capture: true });
+renderMusic();
+$("muteBtn").addEventListener("click", () => { st.mute = !st.mute; if (st.mute && tts) tts.stop(); applyPersona(); save(); });
+$("f").addEventListener("submit", e => { e.preventDefault(); const v = $("t").value; $("t").value = ""; if (tts) tts.stop(); send(v); });
+$("t").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("f").requestSubmit(); } });
+
+tts = makeTTS();
+if (!tts) $("voiceBtn").hidden = $("muteBtn").hidden = true;
+dict = makeDict(); dictReady = true;
+if (dict) {
+  dict.onPartial(({ text }) => { partial = text; caption("Toi", (heard + " " + text).trim()); arm(); });
+  dict.onFinal(({ text }) => { heard = (heard + " " + text).trim(); partial = ""; caption("Toi", heard); arm(); });
+  dict.onState(({ state: s }) => { if (s === "idle" && state === "listening") { if (heard || partial) finish(); else setState("idle"); } });
+}
+
+if (st.cur && st.msgs.length && !st.convs.some(c => c.id === st.cur)) saveConv();
+renderList();
+syncNote("local");
+applyPersona();
+if (st.ok) { $("gate").hidden = true; $("room").hidden = false; renderLog(); if (st.msgs.length) caption(per().name, st.msgs[st.msgs.length - 1].content); setState("idle"); }
+}
+</script>
+</body>
+</html>
